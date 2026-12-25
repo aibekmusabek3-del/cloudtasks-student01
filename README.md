@@ -159,3 +159,25 @@ PUT полностью заменяет пользовательские пол�
 Аутентификация и проверка прав доступа пока не реализованы. Учебный порт должен оставаться Private.
 
 Результаты проверок представлены в report-p08.md.
+
+## CloudTasks 0.3.1
+
+Практическая работа № 9.
+
+Добавлены регистрация, вход по JWT и ролевой доступ.
+
+Перед запуском необходимо задать LAB_DB_PASSWORD и постоянный случайный AUTH_SECRET длиной не менее 32 байт.
+
+Установка зависимостей:
+
+```bash
+python -m pip install -r requirements-lock.txt
+python -m alembic upgrade head
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Старый профиль активируется командой `python -m scripts.activate_demo`.
+
+Роль администратора назначается локально командой `python -m scripts.promote_admin`.
+
+Отчёт: [report-p09.md](report-p09.md).
