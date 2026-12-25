@@ -108,6 +108,14 @@ b27cb2caab1616b00932d053968cc20f5dfb10cbe8acaaeb04fd647558aa1a83
 
 PASS: original stage 14 records are unchanged.
 
+Дополнительная проверка SHA256 полного содержимого исходного пользователя и двух задач:
+
+b27cb2caab1616b00932d053968cc20f5dfb10cbe8acaaeb04fd647558aa1a83
+
+Контрольная сумма полностью совпала с результатом занятия 14.
+
+PASS: original stage 14 records are unchanged.
+
 5. Реализация постоянного CRUD
 
 В app/api/tasks.py удалены словарь и счётчик задач.
