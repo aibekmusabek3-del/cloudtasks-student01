@@ -43,3 +43,24 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     curl -i -X POST http://127.0.0.1:8000/lab/message -H 'Content-Type: application/json' --data '{"text":"hello"}'
 
 Учебные маршруты не сохраняют и не удаляют данные. Результаты проверок представлены в report-p04.md.
+
+## REST API задач
+
+Модели TaskInput и TaskOut находятся в app/schemas/task.py.
+Маршруты задач находятся в app/api/tasks.py.
+
+Поддерживаются GET, POST, PUT и DELETE. Доступна фильтрация по статусу.
+
+Запуск:
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Примеры:
+
+    curl -i http://127.0.0.1:8000/tasks
+    curl -i -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' --data '{"title":"Study API"}'
+
+Контракт API: docs/api-tasks.md
+Отчёт: report-p05.md
+
+Задачи хранятся только в памяти одного процесса. После перезапуска записи теряются. Прежние маршруты CloudTasks и /lab сохранены.
