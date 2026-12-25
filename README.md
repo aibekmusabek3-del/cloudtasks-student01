@@ -1,6 +1,8 @@
-# CloudTasks начальный проект
+# CloudTasks
 
-Это готовый проверочный сервер занятия №2. Создание собственного сервера предусмотрено занятием №4. Запускать команды из корня проекта.
+Для версии 0.3.0 перед запуском API необходимо выполнить настройку соединения и PostgreSQL из раздела «Постоянное хранение задач» ниже.
+
+Проект начат с проверочного сервера занятия №2. Текущая версия 0.3.0 использует PostgreSQL. Создание собственного сервера предусмотрено занятием №4. Запускать команды из корня проекта.
 
 ```bash
 python -m pip install -r requirements-lock.txt
@@ -27,7 +29,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 Документация API доступна по адресу /docs.
 
-Правила работы с задачами и постоянное хранение данных планируются на следующих этапах.
+На ранних этапах правила работы с задачами и постоянное хранение только планировались.
 
 ## Исследование HTTP запросов
 
@@ -63,13 +65,13 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 Контракт API: docs/api-tasks.md
 Отчёт: report-p05.md
 
-Задачи хранятся только в памяти одного процесса. После перезапуска записи теряются. Прежние маршруты CloudTasks и /lab сохранены.
+На занятиях 9 и 10 задачи хранились в памяти процесса. В версии 0.3.0 используется PostgreSQL. Прежние маршруты CloudTasks и /lab сохранены.
 
 ## Завершение второго модуля
 
 HTTP лаборатория и REST API задач реализованы и проверены.
 
-Данные задач пока хранятся в памяти процесса.
+На момент завершения второго модуля данные задач хранились в памяти процесса.
 
 План завершения модуля: docs/module02-plan.md
 Разбор контракта: docs/api-review.md
@@ -92,6 +94,66 @@ SQL скрипты:
 
 Отчёт: report-p07.md
 
-PostgreSQL использует постоянный том lab_db. API пока хранит задачи в памяти. Подключение базы к API предусмотрено занятием 16.
+PostgreSQL использует постоянный том lab_db. На занятии 14 API ещё хранил задачи в памяти. Подключение PostgreSQL выполнено на занятии 16.
 
 Пароль базы данных задаётся скрытым вводом и не хранится в репозитории.
+
+## Постоянное хранение задач
+
+Текущая версия CloudTasks 0.3.0 использует FastAPI, SQLAlchemy 2, Psycopg 3, PostgreSQL 16 и Alembic.
+
+Установка зависимостей:
+
+    python -m pip install -r requirements-lock.txt
+
+Подготовка параметров соединения в терминале:
+
+    read -r -s -p 'Пароль учебной БД: ' LAB_DB_PASSWORD
+    echo
+    export LAB_DB_PASSWORD
+    export DB_HOST=127.0.0.1
+    export DB_PORT=5432
+    export DB_USER=cloudtasks
+    export DB_NAME=cloudtasks
+
+Запуск PostgreSQL:
+
+    docker compose -f compose.lab.yml up -d db
+    docker compose -f compose.lab.yml exec -T db pg_isready -U cloudtasks -d cloudtasks
+
+Для существующей схемы занятия 14 сначала выполнить:
+
+    python -m scripts.verify_stage14
+    python -m alembic current
+
+Только при успешной сверке и отсутствии зарегистрированной версии:
+
+    python -m alembic stamp 001_stage14
+
+Для новой пустой БД применяется upgrade head без stamp.
+
+Проверка миграций и подготовка профиля:
+
+    python -m alembic upgrade head
+    python -m alembic current
+    python -m alembic check
+    python -m scripts.prepare_demo
+    python -m scripts.db_check
+
+Запуск API в терминале с параметрами подключения:
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Для текущей базы используется постоянный том lab_db. Не удалять том при перезапуске.
+
+Baseline: 001_stage14.
+
+ORM-модели находятся в app/models. Соединение и Session определены в app/db. Операции CRUD находятся в app/services/tasks.py.
+
+Контракт прежних маршрутов сохранён. Добавлен срок due_date и серверные поля owner_id, created_at и updated_at.
+
+PUT полностью заменяет пользовательские поля, сохраняя владельца, идентификатор и время создания.
+
+Аутентификация и проверка прав доступа пока не реализованы. Учебный порт должен оставаться Private.
+
+Результаты проверок представлены в report-p08.md.
