@@ -28,3 +28,18 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 Документация API доступна по адресу /docs.
 
 Правила работы с задачами и постоянное хранение данных планируются на следующих этапах.
+
+## Исследование HTTP запросов
+
+Модуль app/api/http_lab.py содержит учебные обработчики GET, POST, PUT и DELETE.
+
+Запуск:
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Примеры запросов:
+
+    curl -i 'http://127.0.0.1:8000/lab/message?text=aibekmusabek3-del'
+    curl -i -X POST http://127.0.0.1:8000/lab/message -H 'Content-Type: application/json' --data '{"text":"hello"}'
+
+Учебные маршруты не сохраняют и не удаляют данные. Результаты проверок представлены в report-p04.md.
